@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Store Provisioning Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        input, select {
+            padding: 10px;
+            margin-top: 10px;
+            margin-right: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .primary { background: #3498db; color: white; }
+        .danger { background: #e74c3c; color: white; }
+        .secondary { background: #2ecc71; color: white; }
+        .refresh { background: #9b59b6; color: white; }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f8f9fb;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .store-details {
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚀 Kubernetes Store Dashboard</h1>
+
+    <h2>Create New Store</h2>
+
+    <input type="text" id="storeName" placeholder="Store name" />
+    
+    <select id="engine">
+        <option value="woocommerce">WooCommerce</option>
+        <option value="medusa">Medusa (Stub)</option>
+    </select>
+
+    <button class="primary" onclick="createStore()">Create</button>
+
+    <h2>Existing Stores</h2>
+    <button class="refresh" onclick="loadStores()">Refresh</button>
+
+    <ul id="storeList"></ul>
+
+    <div class="footer">
+        FastAPI + Helm + Kubernetes
+    </div>
+
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+
+async function createStore() {
+    const name = document.getElementById("storeName").value;
+    const engine = document.getElementById("engine").value;
+
+    if (!name) {
+        alert("Enter store name");
+        return;
+    }
+
+    await fetch(`${API_BASE}/create-store/${name}?engine=${engine}`, {
+        method: "POST"
+    });
+
+    loadStores();
+}
+
+async function deleteStore(name) {
+    await fetch(`${API_BASE}/delete-store/${name}`, {
+        method: "DELETE"
+    });
+
+    loadStores();
+}
+
+async function checkStatus(name) {
+    await fetch(`${API_BASE}/store-status/${name}`);
+    loadStores();
+}
+
+async function loadStores() {
+    const res = await fetch(`${API_BASE}/list-stores`);
+    const data = await res.json();
+
+    const list = document.getElementById("storeList");
+    list.innerHTML = "";
+
+    Object.keys(data).forEach(store => {
+
+        const s = data[store];
+
+        const li = document.createElement("li");
+
+        
+
+        li.innerHTML = `
+         <div class="store-details">
+         <strong>${store}</strong><br>
+         Engine: ${s.engine}<br>
+         Status: ${s.status}<br>
+         Created: ${s.created_at}<br>
+         </div>
+         <div>
+         <button class="secondary" onclick="checkStatus('${store}')">Refresh</button>
+         <button class="danger" onclick="deleteStore('${store}')">Delete</button>
+         </div>
+        `;
+
+
+
+        list.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
